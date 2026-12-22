@@ -44,6 +44,7 @@ const daysContainer = document.getElementById('daysContainer');
 const dayJumpBar = document.getElementById('dayJumpBar');
 const quickPicksBar = document.getElementById('quickPicksBar');
 const productSuggestions = document.getElementById('productSuggestions');
+const suggestDropdown = document.getElementById('suggestDropdown');
 const inputSearch = document.getElementById('inputSearch');
 const btnFilterAll = document.getElementById('btnFilterAll');
 const btnFilterFilled = document.getElementById('btnFilterFilled');
@@ -123,6 +124,72 @@ const SEED_SUGGESTIONS = [
   'ក្រណាត់ជូត'
 ];
 let lastFocusedDayKey = null;
+let allSuggestionsList = [...SEED_SUGGESTIONS];
+let activeSuggestInput = null;
+let activeSuggestOnPick = null;
+
+function hideSuggestDropdown() {
+  if (suggestDropdown) suggestDropdown.classList.add('hidden');
+  activeSuggestInput = null;
+  activeSuggestOnPick = null;
+}
+
+function showSuggestDropdown(inputEl, onPick) {
+  if (!suggestDropdown || !inputEl) return;
+  const q = inputEl.value.trim().toLowerCase();
+  const matches = allSuggestionsList.filter((name) =>
+    !q || name.toLowerCase().includes(q)
+  );
+  if (matches.length === 0) {
+    hideSuggestDropdown();
+    return;
+  }
+
+  activeSuggestInput = inputEl;
+  activeSuggestOnPick = onPick;
+  suggestDropdown.innerHTML = '';
+
+  for (const name of matches.slice(0, 15)) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'suggest-item';
+    btn.textContent = name;
+    // Use pointerdown so it fires before input blur on both iOS/Android & Desktop
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      inputEl.value = name;
+      hideSuggestDropdown();
+      if (onPick) onPick(name);
+    });
+    suggestDropdown.appendChild(btn);
+  }
+
+  const rect = inputEl.getBoundingClientRect();
+  suggestDropdown.style.left = `${Math.max(8, rect.left)}px`;
+  suggestDropdown.style.width = `${Math.min(window.innerWidth - 16, Math.max(rect.width, 220))}px`;
+  const spaceBelow = window.innerHeight - rect.bottom;
+  if (spaceBelow < 180 && rect.top > 200) {
+    suggestDropdown.style.top = 'auto';
+    suggestDropdown.style.bottom = `${window.innerHeight - rect.top + 4}px`;
+  } else {
+    suggestDropdown.style.bottom = 'auto';
+    suggestDropdown.style.top = `${rect.bottom + 4}px`;
+  }
+  suggestDropdown.classList.remove('hidden');
+}
+
+document.addEventListener('pointerdown', (e) => {
+  if (
+    suggestDropdown &&
+    !suggestDropdown.classList.contains('hidden') &&
+    !suggestDropdown.contains(e.target) &&
+    e.target !== activeSuggestInput
+  ) {
+    hideSuggestDropdown();
+  }
+});
+
+window.addEventListener('scroll', hideSuggestDropdown, true);
 
 function lsMonthKey(year, month) {
   return `${LS_MONTH_PREFIX}${year}-${String(month).padStart(2, '0')}`;
@@ -175,6 +242,7 @@ async function loadSuggestions() {
     const data = await res.json();
     list = data.suggestions || list;
   }
+  allSuggestionsList = list;
   productSuggestions.innerHTML = '';
   for (const s of list) {
     const opt = document.createElement('option');
@@ -561,12 +629,27 @@ function buildItemRow(dayKey, item, itemNo) {
   const prodInput = document.createElement('input');
   prodInput.type = 'text';
   prodInput.className = 'cell-input';
-  prodInput.setAttribute('list', 'productSuggestions');
+  prodInput.setAttribute('autocomplete', 'off');
   prodInput.value = item.product || '';
   prodInput.placeholder = 'ឈ្មោះទំនិញ...';
+  prodInput.addEventListener('focus', () => {
+    showSuggestDropdown(prodInput, (picked) => {
+      item.product = picked;
+      scheduleSave();
+    });
+  });
   prodInput.addEventListener('input', () => {
     item.product = prodInput.value;
+    showSuggestDropdown(prodInput, (picked) => {
+      item.product = picked;
+      scheduleSave();
+    });
     scheduleSave();
+  });
+  prodInput.addEventListener('blur', () => {
+    setTimeout(() => {
+      if (activeSuggestInput === prodInput) hideSuggestDropdown();
+    }, 120);
   });
 
   // Price group
@@ -649,10 +732,23 @@ function buildQuickAddRow(dayKey) {
   const prodInput = document.createElement('input');
   prodInput.type = 'text';
   prodInput.className = 'cell-input add-product-input';
-  prodInput.setAttribute('list', 'productSuggestions');
+  prodInput.setAttribute('autocomplete', 'off');
   prodInput.placeholder = '+ Add product (ឈ្មោះទំនិញ)...';
   prodInput.addEventListener('focus', () => {
     lastFocusedDayKey = dayKey;
+    showSuggestDropdown(prodInput, () => {
+      priceInput.focus();
+    });
+  });
+  prodInput.addEventListener('input', () => {
+    showSuggestDropdown(prodInput, () => {
+      priceInput.focus();
+    });
+  });
+  prodInput.addEventListener('blur', () => {
+    setTimeout(() => {
+      if (activeSuggestInput === prodInput) hideSuggestDropdown();
+    }, 120);
   });
 
   const priceGroup = document.createElement('div');
@@ -977,6 +1073,64 @@ document.getElementById('btnSaveSettings').addEventListener('click', async () =>
   closeSettings();
   showToast('Settings saved!', 'success');
   await loadMonth(state.year, state.month);
+});
+
+// Export / Import Month Backup JSON (for syncing phone -> PC)
+document.getElementById('btnExportJson').addEventListener('click', async () => {
+  await saveMonthNow();
+  const payload = {
+    year: state.year,
+    month: state.month,
+    exchangeRate: state.exchangeRate,
+    days: state.days,
+    exportedAt: new Date().toISOString()
+  };
+  const mm = String(state.month).padStart(2, '0');
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Petty_Cash_Backup_${state.year}-${mm}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('Backup exported! Send this file to PC & Import.', 'success');
+});
+
+const inputImportJson = document.getElementById('inputImportJson');
+document.getElementById('btnImportJson').addEventListener('click', () => {
+  inputImportJson.value = '';
+  inputImportJson.click();
+});
+
+inputImportJson.addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    if (!parsed || typeof parsed.days !== 'object') {
+      throw new Error('Invalid backup file');
+    }
+    if (parsed.year && parsed.month) {
+      state.year = Number(parsed.year);
+      state.month = Number(parsed.month);
+      selectYear.value = state.year;
+      selectMonth.value = state.month;
+    }
+    if (parsed.exchangeRate) {
+      state.exchangeRate = Number(parsed.exchangeRate);
+      inputRate.value = state.exchangeRate;
+    }
+    state.days = parsed.days;
+    renderAll();
+    await saveMonthNow();
+    closeSettings();
+    showToast('Backup imported & synced!', 'success');
+  } catch (err) {
+    showToast('Import failed: ' + err.message, 'error');
+  }
 });
 
 // Boot
