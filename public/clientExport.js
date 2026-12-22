@@ -299,7 +299,7 @@
 <div class="pdf-report-root">
   <style>
     .pdf-report-root {
-      font-family: 'Khmer OS Siemreap', 'Siemreap', Arial, sans-serif;
+      font-family: 'Khmer OS Siemreap', 'Siemreap', 'Khmer Sangam MN', Arial, sans-serif;
       color: #000000;
       background: #ffffff;
       width: 100%;
@@ -428,19 +428,21 @@
   }
 
   async function downloadPdfClient(monthData, options = {}, filename = 'Petty_Cash.pdf') {
-    if (typeof global.html2pdf === 'undefined') {
-      throw new Error('PDF library is still loading. Please try again in a second.');
+    if (typeof global.htmlToImage === 'undefined' || !global.jspdf || !global.jspdf.jsPDF) {
+      throw new Error('PDF libraries are still loading. Please try again in a second.');
     }
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
     }
 
-    // Render inside a clean A4-proportioned container in the main document so ALL styles & fonts apply
+    // Render in an A4-proportioned container using SVG foreignObject (html-to-image)
+    // so the browser's native Khmer shaping (CoreText / HarfBuzz) stays 100% intact!
     const host = document.createElement('div');
     host.style.position = 'fixed';
     host.style.left = '-10000px';
     host.style.top = '0';
-    host.style.width = '700px';
+    host.style.width = '720px';
+    host.style.padding = '4px';
     host.style.background = '#ffffff';
     host.style.zIndex = '-1';
     host.innerHTML = buildReportInnerHtml(monthData, options);
@@ -449,20 +451,78 @@
     const target = host.querySelector('.pdf-report-root');
 
     try {
-      const opt = {
-        margin: [14, 13, 14, 13],
-        filename,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: {
-          scale: 2,
-          useCORS: true,
+      // iOS Safari needs a tiny settle frame + warm-up pass for embedded web fonts
+      await new Promise((r) => setTimeout(r, 80));
+      let dataUrl;
+      try {
+        // Warm-up call ensures fonts are painted in Safari foreignObject
+        await global.htmlToImage.toPng(target, {
+          pixelRatio: 2,
           backgroundColor: '#ffffff',
-          windowWidth: 700
-        },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'] }
-      };
-      await global.html2pdf().set(opt).from(target).save();
+          cacheBust: true
+        });
+        dataUrl = await global.htmlToImage.toPng(target, {
+          pixelRatio: 2,
+          backgroundColor: '#ffffff',
+          cacheBust: true
+        });
+      } catch {
+        // Fallback without external font embedding if CORS blocks a font sheet
+        dataUrl = await global.htmlToImage.toPng(target, {
+          pixelRatio: 2,
+          backgroundColor: '#ffffff',
+          skipFonts: true
+        });
+      }
+
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = dataUrl;
+      });
+
+      const { jsPDF } = global.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const pageWidth = 210;
+      const pageHeight = 297;
+      const marginX = 13;
+      const marginY = 14;
+      const usableW = pageWidth - marginX * 2;
+      const usableH = pageHeight - marginY * 2;
+
+      const totalImgH = (img.height * usableW) / img.width;
+
+      if (totalImgH <= usableH) {
+        pdf.addImage(dataUrl, 'PNG', marginX, marginY, usableW, totalImgH, undefined, 'FAST');
+      } else {
+        // Slice cleanly across multiple A4 pages when the month has many items
+        const pxPerMm = img.width / usableW;
+        const sliceHeightPx = Math.floor(usableH * pxPerMm);
+        let offsetPx = 0;
+        let pageIdx = 0;
+
+        while (offsetPx < img.height) {
+          const curSliceH = Math.min(sliceHeightPx, img.height - offsetPx);
+          const sliceCanvas = document.createElement('canvas');
+          sliceCanvas.width = img.width;
+          sliceCanvas.height = curSliceH;
+          const ctx = sliceCanvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+          ctx.drawImage(img, 0, offsetPx, img.width, curSliceH, 0, 0, img.width, curSliceH);
+
+          const sliceUrl = sliceCanvas.toDataURL('image/png');
+          const sliceHmm = curSliceH / pxPerMm;
+          if (pageIdx > 0) pdf.addPage();
+          pdf.addImage(sliceUrl, 'PNG', marginX, marginY, usableW, sliceHmm, undefined, 'FAST');
+
+          offsetPx += curSliceH;
+          pageIdx += 1;
+        }
+      }
+
+      pdf.save(filename);
     } finally {
       host.remove();
     }
