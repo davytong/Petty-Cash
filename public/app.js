@@ -189,7 +189,16 @@ document.addEventListener('pointerdown', (e) => {
   }
 });
 
-window.addEventListener('scroll', hideSuggestDropdown, true);
+window.addEventListener('scroll', (e) => {
+  if (suggestDropdown && (e.target === suggestDropdown || suggestDropdown.contains(e.target))) {
+    return; // Keep dropdown open while scrolling inside it
+  }
+  hideSuggestDropdown();
+}, true);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') hideSuggestDropdown();
+});
 
 function lsMonthKey(year, month) {
   return `${LS_MONTH_PREFIX}${year}-${String(month).padStart(2, '0')}`;
@@ -646,10 +655,8 @@ function buildItemRow(dayKey, item, itemNo) {
     });
     scheduleSave();
   });
-  prodInput.addEventListener('blur', () => {
-    setTimeout(() => {
-      if (activeSuggestInput === prodInput) hideSuggestDropdown();
-    }, 120);
+  prodInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') hideSuggestDropdown();
   });
 
   // Price group
@@ -745,10 +752,8 @@ function buildQuickAddRow(dayKey) {
       priceInput.focus();
     });
   });
-  prodInput.addEventListener('blur', () => {
-    setTimeout(() => {
-      if (activeSuggestInput === prodInput) hideSuggestDropdown();
-    }, 120);
+  prodInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') hideSuggestDropdown();
   });
 
   const priceGroup = document.createElement('div');
