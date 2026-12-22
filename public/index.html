@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petty Cash — Quick Input</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-icon">៛/$</div>
+        <div>
+          <h1>Petty Cash Quick Input</h1>
+          <div class="brand-sub">បញ្ជី រាយឈ្មោះទំនិញ និងសេវាកម្ម</div>
+        </div>
+      </div>
+
+      <div class="month-controls">
+        <button id="btnPrevMonth" class="icon-btn" title="Previous Month">◀</button>
+        <select id="selectMonth" aria-label="Month"></select>
+        <select id="selectYear" aria-label="Year"></select>
+        <button id="btnNextMonth" class="icon-btn" title="Next Month">▶</button>
+      </div>
+
+      <div class="rate-box" title="Exchange rate (KHR per 1 USD)">
+        <label for="inputRate">1$ =</label>
+        <input id="inputRate" type="number" min="1" step="10" value="4000" />
+        <span>៛</span>
+      </div>
+
+      <div class="grand-total-card">
+        <div class="gt-label">សរុបរួម (Grand Total)</div>
+        <div class="gt-value" id="grandTotalUsd">$ 0.00</div>
+        <div class="gt-sub" id="grandTotalMeta">0 items</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="excel-status-wrap">
+        <span id="syncStatusPill" class="status-pill status-idle">Ready</span>
+        <span id="excelTargetLabel" class="excel-path" title=""></span>
+      </div>
+      <div class="action-buttons">
+        <button id="btnSyncNow" class="btn btn-primary">Sync .xlsx</button>
+        <button id="btnDownload" class="btn btn-secondary">↓ .xlsx</button>
+        <button id="btnDownloadPdf" class="btn btn-secondary">↓ PDF</button>
+        <button id="btnOpenFolder" class="btn btn-secondary hide-mobile">Open Folder</button>
+        <button id="btnSettings" class="btn btn-ghost">⚙ Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="toolbar-left">
+      <div class="segmented">
+        <button id="btnFilterAll" class="seg-btn active">All Days</button>
+        <button id="btnFilterFilled" class="seg-btn">With Entries Only</button>
+      </div>
+      <input id="inputSearch" type="search" class="search-input" placeholder="Search product or note... (ស្វែងរកទំនិញ)" />
+    </div>
+    <div class="toolbar-hint">
+      Tip: Type <strong>Product</strong> → <code>Tab</code> → <strong>Price</strong> → <code>Enter</code> to add quickly
+    </div>
+  </section>
+
+  <nav class="day-jump-bar" id="dayJumpBar" aria-label="Jump to date"></nav>
+
+  <main class="sheet-container">
+    <div class="sheet-header">
+      <div class="col-date">Date (កាលបរិច្ឆេទ)</div>
+      <div class="col-items-header">
+        <span class="h-no">ល.រ</span>
+        <span class="h-product">Product (ឈ្មោះទំនិញ)</span>
+        <span class="h-price">Price (តម្លៃ)</span>
+        <span class="h-note">Note (ផ្សេងៗ)</span>
+        <span class="h-act"></span>
+      </div>
+    </div>
+
+    <div id="daysContainer" class="days-container"></div>
+  </main>
+
+  <datalist id="productSuggestions"></datalist>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">Settings (ការកំណត់)</h2>
+        <button id="btnCloseSettings" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="setExcelMode">Excel File Mode</label>
+          <select id="setExcelMode">
+            <option value="yearly">One Yearly File with Monthly Tabs (Petty_Cash_2026.xlsx)</option>
+            <option value="monthly">Separate File per Month (Petty_Cash_2026-12.xlsx)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="setCustomPath">Custom Target .xlsx Path (Optional — to auto-attach into an existing Excel file)</label>
+          <input id="setCustomPath" type="text" placeholder="Leave blank to use default output/ folder" />
+          <small>Example: <code>D:\Accounting\PettyCash_2026.xlsx</code></small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="setDefaultCurrency">Default Input Currency</label>
+            <select id="setDefaultCurrency">
+              <option value="KHR">KHR (៛) — Auto-convert to $</option>
+              <option value="USD">USD ($)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="setDefaultRate">Default Exchange Rate (KHR / $)</label>
+            <input id="setDefaultRate" type="number" min="1" step="10" />
+          </div>
+        </div>
+
+        <div class="form-check">
+          <input id="setAutoSync" type="checkbox" />
+          <label for="setAutoSync">Auto-sync to .xlsx immediately on every change</label>
+        </div>
+
+        <div class="form-check">
+          <input id="setIncludeEmptyDays" type="checkbox" />
+          <label for="setIncludeEmptyDays">Include empty days (no expenses) in exported Excel sheet</label>
+        </div>
+
+        <div class="form-group mobile-url-box">
+          <label>Open on Mobile (Same Wi-Fi)</label>
+          <div id="mobileUrlsList" class="mobile-urls-list">Loading...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelSettings" class="btn btn-ghost">Cancel</button>
+        <button id="btnSaveSettings" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="clientExport.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

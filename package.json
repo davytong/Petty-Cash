@@ -1,0 +1,13 @@
+{
+  "name": "petty-cash-quick-input",
+  "version": "1.0.0",
+  "description": "Monthly Petty Cash Quick Input with automatic formatted Khmer Excel (.xlsx) generation",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^4.21.2"
+  }
+}
