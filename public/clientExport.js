@@ -385,8 +385,45 @@
 </html>`;
   }
 
+  async function downloadPdfClient(iframeEl, filename) {
+    if (typeof global.html2pdf === 'undefined') {
+      throw new Error('PDF library is still loading. Please try again in a second.');
+    }
+    const doc = iframeEl && iframeEl.contentDocument;
+    if (!doc || !doc.body) {
+      throw new Error('Preview is not ready yet.');
+    }
+    if (doc.fonts && doc.fonts.ready) {
+      await doc.fonts.ready;
+    }
+
+    // Temporarily remove extra preview padding so PDF margins are exact
+    const prevPadding = doc.body.style.padding;
+    doc.body.style.padding = '0';
+
+    try {
+      const opt = {
+        margin: [14, 13, 14, 13],
+        filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          letterRendering: false
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
+      };
+      await global.html2pdf().set(opt).from(doc.body).save();
+    } finally {
+      doc.body.style.padding = prevPadding;
+    }
+  }
+
   global.ClientExport = {
     downloadExcelClient,
-    buildReportHtmlClient
+    buildReportHtmlClient,
+    downloadPdfClient
   };
 })(window);

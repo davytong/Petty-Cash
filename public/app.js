@@ -785,22 +785,19 @@ const btnPrintPreview = document.getElementById('btnPrintPreview');
 
 async function openPdfPreview() {
   await saveMonthNow();
-  const mm = String(state.month).padStart(2, '0');
   pdfPreviewTitle.textContent = `Preview — ${EN_MONTHS[state.month - 1]} ${state.year}`;
+  btnDownloadPdfFile.style.display = '';
+  btnDownloadPdfFile.disabled = false;
+  btnDownloadPdfFile.textContent = '↓ Save PDF';
+  btnPrintPreview.className = 'btn btn-secondary';
 
   if (state.isStaticMode) {
-    // In GitHub Pages / mobile mode, Print/Save PDF is the primary action
-    btnDownloadPdfFile.style.display = 'none';
-    btnPrintPreview.className = 'btn btn-primary';
     const html = window.ClientExport.buildReportHtmlClient(
       { year: state.year, month: state.month, exchangeRate: state.exchangeRate, days: state.days },
       { includeEmptyDays: state.settings.includeEmptyDays }
     );
     pdfPreviewFrame.srcdoc = html;
   } else {
-    // In Local PC mode, show both server-side Download .pdf and Print
-    btnDownloadPdfFile.style.display = '';
-    btnPrintPreview.className = 'btn btn-secondary';
     pdfPreviewFrame.removeAttribute('srcdoc');
     pdfPreviewFrame.src = `/report/${state.year}/${state.month}?t=${Date.now()}`;
   }
@@ -825,7 +822,26 @@ btnPrintPreview.addEventListener('click', () => {
   }
 });
 
-btnDownloadPdfFile.addEventListener('click', () => {
+btnDownloadPdfFile.addEventListener('click', async () => {
+  const mm = String(state.month).padStart(2, '0');
+  const filename = `Petty_Cash_${state.year}-${mm}.pdf`;
+
+  if (state.isStaticMode) {
+    btnDownloadPdfFile.disabled = true;
+    btnDownloadPdfFile.textContent = 'Saving...';
+    showToast('Generating PDF file...', 'info');
+    try {
+      await window.ClientExport.downloadPdfClient(pdfPreviewFrame, filename);
+      showToast(`Saved ${filename}`, 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      btnDownloadPdfFile.disabled = false;
+      btnDownloadPdfFile.textContent = '↓ Save PDF';
+    }
+    return;
+  }
+
   showToast('Downloading PDF...', 'info');
   window.location.href = `/api/month/${state.year}/${state.month}/pdf`;
 });
