@@ -1133,12 +1133,178 @@ inputImportJson.addEventListener('change', async (e) => {
   }
 });
 
-// Mobile Bottom Thumb Bar actions
+// Mobile Bottom Thumb Bar & Quick-Add Bottom Sheet
 const mBtnExcel = document.getElementById('mBtnExcel');
 const mBtnPdf = document.getElementById('mBtnPdf');
+const mBtnQuickAdd = document.getElementById('mBtnQuickAdd');
 const mBtnFilter = document.getElementById('mBtnFilter');
 const mBtnFilterLabel = document.getElementById('mBtnFilterLabel');
 const mBtnSettings = document.getElementById('mBtnSettings');
+
+const quickAddSheet = document.getElementById('quickAddSheet');
+const qaTitle = document.getElementById('qaTitle');
+const qaDateKhmer = document.getElementById('qaDateKhmer');
+const qaProductChips = document.getElementById('qaProductChips');
+const qaProductInput = document.getElementById('qaProductInput');
+const qaPriceInput = document.getElementById('qaPriceInput');
+const qaCurrKhr = document.getElementById('qaCurrKhr');
+const qaCurrUsd = document.getElementById('qaCurrUsd');
+const qaPricePresets = document.getElementById('qaPricePresets');
+const qaUsdPreview = document.getElementById('qaUsdPreview');
+const qaNoteInput = document.getElementById('qaNoteInput');
+
+const qaState = {
+  day: 1,
+  currency: 'KHR'
+};
+
+function qaRefreshHeader() {
+  const dayKey = String(qaState.day).padStart(2, '0');
+  const mm = String(state.month).padStart(2, '0');
+  qaTitle.textContent = `${dayKey}-${mm}-${state.year}`;
+  qaDateKhmer.textContent = `ថ្ងៃទី ${toKhmerDigits(dayKey)} ខែ ${KHMER_MONTHS[state.month - 1]}`;
+}
+
+function qaRefreshCurrencyUI() {
+  qaCurrKhr.classList.toggle('active', qaState.currency === 'KHR');
+  qaCurrUsd.classList.toggle('active', qaState.currency === 'USD');
+  qaPriceInput.placeholder = qaState.currency === 'KHR' ? '60000' : '5.00';
+
+  const presets = qaState.currency === 'KHR'
+    ? [10000, 20000, 40000, 50000, 60000]
+    : [2.5, 5, 10, 20, 50];
+  qaPricePresets.innerHTML = '';
+  for (const val of presets) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'qa-preset-btn';
+    btn.textContent = qaState.currency === 'KHR' ? val.toLocaleString('en-US') : `$${val}`;
+    btn.addEventListener('click', () => {
+      qaPriceInput.value = val;
+      qaRefreshUsdPreview();
+    });
+    qaPricePresets.appendChild(btn);
+  }
+  qaRefreshUsdPreview();
+}
+
+function qaRefreshUsdPreview() {
+  const amt = parseFloat(qaPriceInput.value) || 0;
+  const usd = computeUsd({ amount: amt, currency: qaState.currency });
+  qaUsdPreview.textContent = formatUsd(usd);
+}
+
+function qaRenderProductChips() {
+  qaProductChips.innerHTML = '';
+  for (const name of allSuggestionsList.slice(0, 11)) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `qa-chip${qaProductInput.value.trim() === name ? ' active' : ''}`;
+    btn.textContent = name;
+    btn.addEventListener('click', () => {
+      qaProductInput.value = name;
+      qaProductChips.querySelectorAll('.qa-chip').forEach((c) => c.classList.remove('active'));
+      btn.classList.add('active');
+      qaPriceInput.focus();
+    });
+    qaProductChips.appendChild(btn);
+  }
+}
+
+function openQuickAddSheet(dayKey = null) {
+  const daysInMonth = new Date(state.year, state.month, 0).getDate();
+  const initialDay = dayKey
+    ? parseInt(dayKey, 10)
+    : state.selectedDay
+      ? parseInt(state.selectedDay, 10)
+      : Math.min(new Date().getDate(), daysInMonth);
+  qaState.day = Math.max(1, Math.min(initialDay, daysInMonth));
+  qaState.currency = state.settings.defaultCurrency || 'KHR';
+
+  qaProductInput.value = '';
+  qaPriceInput.value = '';
+  qaNoteInput.value = '';
+  qaRefreshHeader();
+  qaRenderProductChips();
+  qaRefreshCurrencyUI();
+  quickAddSheet.classList.remove('hidden');
+}
+
+function closeQuickAddSheet() {
+  quickAddSheet.classList.add('hidden');
+}
+
+function qaCommitItem(keepOpen) {
+  const product = qaProductInput.value.trim();
+  const amount = parseFloat(qaPriceInput.value);
+  const note = qaNoteInput.value.trim();
+  if (!product && (isNaN(amount) || amount === 0)) {
+    showToast('Please select a product or enter price', 'error');
+    return;
+  }
+
+  const dayKey = String(qaState.day).padStart(2, '0');
+  if (!state.days[dayKey]) state.days[dayKey] = [];
+  state.days[dayKey].push({
+    id: makeId(),
+    product: product || '(Unnamed)',
+    amount: isNaN(amount) ? 0 : amount,
+    currency: qaState.currency,
+    note
+  });
+
+  if (isMobileViewport() && state.selectedDay !== null) {
+    state.selectedDay = dayKey;
+  }
+  renderAll();
+  scheduleSave();
+
+  if (keepOpen) {
+    qaProductInput.value = '';
+    qaPriceInput.value = '';
+    qaNoteInput.value = '';
+    qaRenderProductChips();
+    qaRefreshUsdPreview();
+    showToast(`Added to ${dayKey}-${String(state.month).padStart(2, '0')}!`, 'success');
+  } else {
+    closeQuickAddSheet();
+    showToast(`Saved item to ${dayKey}-${String(state.month).padStart(2, '0')}!`, 'success');
+  }
+}
+
+if (mBtnQuickAdd) mBtnQuickAdd.addEventListener('click', () => openQuickAddSheet());
+document.getElementById('qaClose').addEventListener('click', closeQuickAddSheet);
+quickAddSheet.querySelector('.modal-backdrop').addEventListener('click', closeQuickAddSheet);
+document.getElementById('qaPrevDay').addEventListener('click', () => {
+  if (qaState.day > 1) {
+    qaState.day -= 1;
+    qaRefreshHeader();
+  }
+});
+document.getElementById('qaNextDay').addEventListener('click', () => {
+  const maxD = new Date(state.year, state.month, 0).getDate();
+  if (qaState.day < maxD) {
+    qaState.day += 1;
+    qaRefreshHeader();
+  }
+});
+qaCurrKhr.addEventListener('click', () => {
+  qaState.currency = 'KHR';
+  qaRefreshCurrencyUI();
+});
+qaCurrUsd.addEventListener('click', () => {
+  qaState.currency = 'USD';
+  qaRefreshCurrencyUI();
+});
+qaPriceInput.addEventListener('input', qaRefreshUsdPreview);
+qaProductInput.addEventListener('input', () => {
+  const val = qaProductInput.value.trim();
+  qaProductChips.querySelectorAll('.qa-chip').forEach((c) => {
+    c.classList.toggle('active', c.textContent === val);
+  });
+});
+document.getElementById('qaSaveNext').addEventListener('click', () => qaCommitItem(true));
+document.getElementById('qaSaveClose').addEventListener('click', () => qaCommitItem(false));
 
 if (mBtnExcel) {
   mBtnExcel.addEventListener('click', () => document.getElementById('btnDownload').click());

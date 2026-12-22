@@ -10,7 +10,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&family=Siemreap&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
@@ -189,9 +189,13 @@
       <span class="m-bar-ico">📊</span>
       <span>Excel</span>
     </button>
-    <button id="mBtnPdf" type="button" class="m-bar-btn m-bar-primary">
+    <button id="mBtnPdf" type="button" class="m-bar-btn">
       <span class="m-bar-ico">📄</span>
       <span>PDF</span>
+    </button>
+    <button id="mBtnQuickAdd" type="button" class="m-bar-btn m-bar-add">
+      <span class="m-bar-ico">＋</span>
+      <span>Add</span>
     </button>
     <button id="mBtnFilter" type="button" class="m-bar-btn">
       <span class="m-bar-ico">📋</span>
@@ -199,15 +203,59 @@
     </button>
     <button id="mBtnSettings" type="button" class="m-bar-btn">
       <span class="m-bar-ico">⚙</span>
-      <span>Settings</span>
+      <span>More</span>
     </button>
   </nav>
+
+  <!-- Mobile Quick-Add Bottom Sheet -->
+  <div id="quickAddSheet" class="modal sheet-modal hidden" role="dialog" aria-modal="true" aria-labelledby="qaTitle">
+    <div class="modal-backdrop"></div>
+    <div class="qa-sheet-card">
+      <div class="qa-header">
+        <div class="qa-date-nav">
+          <button id="qaPrevDay" type="button" class="icon-btn">◀</button>
+          <div>
+            <div id="qaTitle" class="qa-date-title">22-12-2026</div>
+            <div id="qaDateKhmer" class="qa-date-khmer">ថ្ងៃទី ២២ ខែ ធ្នូ</div>
+          </div>
+          <button id="qaNextDay" type="button" class="icon-btn">▶</button>
+        </div>
+        <button id="qaClose" type="button" class="icon-btn">✕</button>
+      </div>
+
+      <div class="qa-body">
+        <div class="qa-section-label">1. Product (ឈ្មោះទំនិញ)</div>
+        <div id="qaProductChips" class="qa-chips-grid"></div>
+        <input id="qaProductInput" type="text" class="qa-input" autocomplete="off" placeholder="Or type custom product..." />
+
+        <div class="qa-section-label">2. Price (តម្លៃ)</div>
+        <div class="qa-price-row">
+          <input id="qaPriceInput" type="number" inputmode="decimal" step="any" min="0" class="qa-input qa-price-input" placeholder="0" />
+          <div class="qa-curr-toggle">
+            <button id="qaCurrKhr" type="button" class="qa-curr-btn active">៛ KHR</button>
+            <button id="qaCurrUsd" type="button" class="qa-curr-btn">$ USD</button>
+          </div>
+        </div>
+        <div class="qa-price-meta">
+          <div id="qaPricePresets" class="qa-presets"></div>
+          <div id="qaUsdPreview" class="qa-usd-preview">$ 0.00</div>
+        </div>
+
+        <input id="qaNoteInput" type="text" class="qa-input qa-note-input" placeholder="Note / ផ្សេងៗ (optional)" />
+      </div>
+
+      <div class="qa-footer">
+        <button id="qaSaveNext" type="button" class="btn btn-secondary qa-action-btn">Save &amp; + Next</button>
+        <button id="qaSaveClose" type="button" class="btn btn-primary qa-action-btn">✓ Save</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="clientExport.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="clientExport.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 
 </html>
