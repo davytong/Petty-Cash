@@ -42,6 +42,7 @@ const syncStatusPill = document.getElementById('syncStatusPill');
 const excelTargetLabel = document.getElementById('excelTargetLabel');
 const daysContainer = document.getElementById('daysContainer');
 const dayJumpBar = document.getElementById('dayJumpBar');
+const quickPicksBar = document.getElementById('quickPicksBar');
 const productSuggestions = document.getElementById('productSuggestions');
 const inputSearch = document.getElementById('inputSearch');
 const btnFilterAll = document.getElementById('btnFilterAll');
@@ -108,7 +109,20 @@ function initSelectors() {
 
 const LS_SETTINGS_KEY = 'pettycash_settings_v1';
 const LS_MONTH_PREFIX = 'pettycash_month_v1_';
-const SEED_SUGGESTIONS = ['ប្រេងកាត', 'ប្រេងបូម', 'ស្រាយច្រេស', 'ថ្លៃបាយ បុគ្គលិក (យប់)'];
+const SEED_SUGGESTIONS = [
+  'ប្រេងកាត',
+  'សម្ភារៈជាង',
+  'ថ្លៃបាយ បុគ្គលិក (យប់)',
+  'សម្ភារៈបោះពុម្ព',
+  'ស្រ្ពាយច្រេស',
+  'ស្ព្រាយច្រេស',
+  'សម្លៀងកាំបិត',
+  'ប្រេងបូម',
+  'សេវាដឹកជញ្ជូន សម្ភារៈ',
+  'ថ្លៃដឹកជញ្ជូន សម្ភារៈ',
+  'ក្រណាត់ជូត'
+];
+let lastFocusedDayKey = null;
 
 function lsMonthKey(year, month) {
   return `${LS_MONTH_PREFIX}${year}-${String(month).padStart(2, '0')}`;
@@ -166,6 +180,41 @@ async function loadSuggestions() {
     const opt = document.createElement('option');
     opt.value = s;
     productSuggestions.appendChild(opt);
+  }
+  renderQuickPicks(list);
+}
+
+function renderQuickPicks(list) {
+  if (!quickPicksBar) return;
+  quickPicksBar.innerHTML = '';
+  const label = document.createElement('span');
+  label.className = 'quick-pick-label';
+  label.textContent = 'Quick:';
+  quickPicksBar.appendChild(label);
+
+  // Show top 12 quick product chips
+  for (const name of list.slice(0, 12)) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quick-chip';
+    btn.textContent = name;
+    btn.addEventListener('click', () => {
+      const targetDayKey =
+        state.selectedDay ||
+        lastFocusedDayKey ||
+        (daysContainer.querySelector('.add-row') && daysContainer.querySelector('.add-row').dataset.dayKey);
+      if (!targetDayKey) return;
+      const addRow = document.querySelector(`#day-${targetDayKey} .add-row`);
+      if (!addRow) return;
+      const prodInput = addRow.querySelector('.add-product-input');
+      const priceInput = addRow.querySelector('.price-input');
+      if (prodInput) prodInput.value = name;
+      if (priceInput) {
+        priceInput.focus();
+        priceInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+    quickPicksBar.appendChild(btn);
   }
 }
 
@@ -602,6 +651,9 @@ function buildQuickAddRow(dayKey) {
   prodInput.className = 'cell-input add-product-input';
   prodInput.setAttribute('list', 'productSuggestions');
   prodInput.placeholder = '+ Add product (ឈ្មោះទំនិញ)...';
+  prodInput.addEventListener('focus', () => {
+    lastFocusedDayKey = dayKey;
+  });
 
   const priceGroup = document.createElement('div');
   priceGroup.className = 'price-group';

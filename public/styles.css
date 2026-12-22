@@ -388,6 +388,52 @@ html, body {
   padding: 0 10px;
 }
 
+/* 1-tap Quick Product Chips */
+.quick-picks-bar {
+  max-width: 1240px;
+  margin: 0 auto 10px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.quick-picks-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-pick-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.quick-chip {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.quick-chip:hover, .quick-chip:active {
+  background: #eff6ff;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
 /* Sheet Grid */
 .sheet-container {
   max-width: 1240px;

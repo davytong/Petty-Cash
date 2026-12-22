@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="km">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Petty Cash — Quick Input</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&family=Siemreap&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&family=Siemreap&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=6" />
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
 </head>
+
 <body>
   <header class="topbar">
     <div class="topbar-row">
@@ -64,7 +68,8 @@
         <button id="btnFilterAll" class="seg-btn active">All Days</button>
         <button id="btnFilterFilled" class="seg-btn">With Entries Only</button>
       </div>
-      <input id="inputSearch" type="search" class="search-input" placeholder="Search product or note... (ស្វែងរកទំនិញ)" />
+      <input id="inputSearch" type="search" class="search-input"
+        placeholder="Search product or note... (ស្វែងរកទំនិញ)" />
     </div>
     <div class="toolbar-hint">
       Tip: Type <strong>Product</strong> → <code>Tab</code> → <strong>Price</strong> → <code>Enter</code> to add quickly
@@ -72,6 +77,7 @@
   </section>
 
   <nav class="day-jump-bar" id="dayJumpBar" aria-label="Jump to date"></nav>
+  <div class="quick-picks-bar" id="quickPicksBar" aria-label="Quick product picks"></div>
 
   <main class="sheet-container">
     <div class="sheet-header">
@@ -108,7 +114,8 @@
         </div>
 
         <div class="form-group">
-          <label for="setCustomPath">Custom Target .xlsx Path (Optional — to auto-attach into an existing Excel file)</label>
+          <label for="setCustomPath">Custom Target .xlsx Path (Optional — to auto-attach into an existing Excel
+            file)</label>
           <input id="setCustomPath" type="text" placeholder="Leave blank to use default output/ folder" />
           <small>Example: <code>D:\Accounting\PettyCash_2026.xlsx</code></small>
         </div>
@@ -170,7 +177,8 @@
   <!-- Toast notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="clientExport.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="clientExport.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
+
 </html>
