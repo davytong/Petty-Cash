@@ -1133,6 +1133,39 @@ inputImportJson.addEventListener('change', async (e) => {
   }
 });
 
+// Mobile Bottom Thumb Bar actions
+const mBtnExcel = document.getElementById('mBtnExcel');
+const mBtnPdf = document.getElementById('mBtnPdf');
+const mBtnFilter = document.getElementById('mBtnFilter');
+const mBtnFilterLabel = document.getElementById('mBtnFilterLabel');
+const mBtnSettings = document.getElementById('mBtnSettings');
+
+if (mBtnExcel) {
+  mBtnExcel.addEventListener('click', () => document.getElementById('btnDownload').click());
+}
+if (mBtnPdf) {
+  mBtnPdf.addEventListener('click', openPdfPreview);
+}
+if (mBtnSettings) {
+  mBtnSettings.addEventListener('click', openSettings);
+}
+if (mBtnFilter) {
+  mBtnFilter.addEventListener('click', () => {
+    if (state.filterMode === 'filled' && state.selectedDay === null) {
+      state.filterMode = 'all';
+      state.selectedDay = String(new Date().getDate()).padStart(2, '0');
+      mBtnFilter.classList.remove('m-bar-active');
+      if (mBtnFilterLabel) mBtnFilterLabel.textContent = 'Filled';
+    } else {
+      state.filterMode = 'filled';
+      state.selectedDay = null;
+      mBtnFilter.classList.add('m-bar-active');
+      if (mBtnFilterLabel) mBtnFilterLabel.textContent = 'Today';
+    }
+    renderAll();
+  });
+}
+
 // Boot
 (async function boot() {
   initSelectors();

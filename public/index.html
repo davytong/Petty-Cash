@@ -10,7 +10,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&family=Siemreap&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
@@ -19,7 +19,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-row">
-      <div class="brand">
+      <div class="brand hide-mobile">
         <div class="brand-icon">៛/$</div>
         <div>
           <h1>Petty Cash Quick Input</h1>
@@ -47,7 +47,7 @@
       </div>
     </div>
 
-    <div class="topbar-actions">
+    <div class="topbar-actions hide-mobile">
       <div class="excel-status-wrap">
         <span id="syncStatusPill" class="status-pill status-idle">Ready</span>
         <span id="excelTargetLabel" class="excel-path" title=""></span>
@@ -62,7 +62,7 @@
     </div>
   </header>
 
-  <section class="toolbar">
+  <section class="toolbar hide-mobile">
     <div class="toolbar-left">
       <div class="segmented">
         <button id="btnFilterAll" class="seg-btn active">All Days</button>
@@ -183,11 +183,31 @@
   <!-- Custom touch-friendly product suggestions popup (works on iPhone/Android/PC) -->
   <div id="suggestDropdown" class="suggest-dropdown hidden" role="listbox"></div>
 
+  <!-- Mobile Bottom Thumb Bar (visible only on mobile) -->
+  <nav class="mobile-bottom-bar" aria-label="Mobile actions">
+    <button id="mBtnExcel" type="button" class="m-bar-btn">
+      <span class="m-bar-ico">📊</span>
+      <span>Excel</span>
+    </button>
+    <button id="mBtnPdf" type="button" class="m-bar-btn m-bar-primary">
+      <span class="m-bar-ico">📄</span>
+      <span>PDF</span>
+    </button>
+    <button id="mBtnFilter" type="button" class="m-bar-btn">
+      <span class="m-bar-ico">📋</span>
+      <span id="mBtnFilterLabel">Filled</span>
+    </button>
+    <button id="mBtnSettings" type="button" class="m-bar-btn">
+      <span class="m-bar-ico">⚙</span>
+      <span>Settings</span>
+    </button>
+  </nav>
+
   <!-- Toast notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="clientExport.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="clientExport.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 
 </html>
