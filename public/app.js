@@ -1144,7 +1144,7 @@ const mBtnSettings = document.getElementById('mBtnSettings');
 const quickAddSheet = document.getElementById('quickAddSheet');
 const qaTitle = document.getElementById('qaTitle');
 const qaDateKhmer = document.getElementById('qaDateKhmer');
-const qaProductChips = document.getElementById('qaProductChips');
+const qaProductSelect = document.getElementById('qaProductSelect');
 const qaProductInput = document.getElementById('qaProductInput');
 const qaPriceInput = document.getElementById('qaPriceInput');
 const qaCurrKhr = document.getElementById('qaCurrKhr');
@@ -1194,21 +1194,21 @@ function qaRefreshUsdPreview() {
   qaUsdPreview.textContent = formatUsd(usd);
 }
 
-function qaRenderProductChips() {
-  qaProductChips.innerHTML = '';
-  for (const name of allSuggestionsList.slice(0, 11)) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = `qa-chip${qaProductInput.value.trim() === name ? ' active' : ''}`;
-    btn.textContent = name;
-    btn.addEventListener('click', () => {
-      qaProductInput.value = name;
-      qaProductChips.querySelectorAll('.qa-chip').forEach((c) => c.classList.remove('active'));
-      btn.classList.add('active');
-      qaPriceInput.focus();
-    });
-    qaProductChips.appendChild(btn);
+function qaRenderProductDropdown() {
+  if (!qaProductSelect) return;
+  qaProductSelect.innerHTML = '';
+  const placeholder = document.createElement('option');
+  placeholder.value = '';
+  placeholder.textContent = '-- Select Product (ជ្រើសរើសទំនិញ) --';
+  qaProductSelect.appendChild(placeholder);
+
+  for (const name of allSuggestionsList) {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name;
+    qaProductSelect.appendChild(opt);
   }
+  qaProductSelect.value = '';
 }
 
 function openQuickAddSheet(dayKey = null) {
@@ -1225,7 +1225,7 @@ function openQuickAddSheet(dayKey = null) {
   qaPriceInput.value = '';
   qaNoteInput.value = '';
   qaRefreshHeader();
-  qaRenderProductChips();
+  qaRenderProductDropdown();
   qaRefreshCurrencyUI();
   quickAddSheet.classList.remove('hidden');
 }
@@ -1263,7 +1263,7 @@ function qaCommitItem(keepOpen) {
     qaProductInput.value = '';
     qaPriceInput.value = '';
     qaNoteInput.value = '';
-    qaRenderProductChips();
+    qaRenderProductDropdown();
     qaRefreshUsdPreview();
     showToast(`Added to ${dayKey}-${String(state.month).padStart(2, '0')}!`, 'success');
   } else {
@@ -1297,11 +1297,18 @@ qaCurrUsd.addEventListener('click', () => {
   qaRefreshCurrencyUI();
 });
 qaPriceInput.addEventListener('input', qaRefreshUsdPreview);
-qaProductInput.addEventListener('input', () => {
-  const val = qaProductInput.value.trim();
-  qaProductChips.querySelectorAll('.qa-chip').forEach((c) => {
-    c.classList.toggle('active', c.textContent === val);
+if (qaProductSelect) {
+  qaProductSelect.addEventListener('change', () => {
+    if (qaProductSelect.value) {
+      qaProductInput.value = qaProductSelect.value;
+      qaPriceInput.focus();
+    }
   });
+}
+qaProductInput.addEventListener('input', () => {
+  if (qaProductSelect && !allSuggestionsList.includes(qaProductInput.value.trim())) {
+    qaProductSelect.value = '';
+  }
 });
 document.getElementById('qaSaveNext').addEventListener('click', () => qaCommitItem(true));
 document.getElementById('qaSaveClose').addEventListener('click', () => qaCommitItem(false));

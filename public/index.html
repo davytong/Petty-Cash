@@ -3,14 +3,14 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Petty Cash — Quick Input</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&family=Siemreap&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
@@ -225,8 +225,8 @@
 
       <div class="qa-body">
         <div class="qa-section-label">1. Product (ឈ្មោះទំនិញ)</div>
-        <div id="qaProductChips" class="qa-chips-grid"></div>
-        <input id="qaProductInput" type="text" class="qa-input" autocomplete="off" placeholder="Or type custom product..." />
+        <select id="qaProductSelect" class="qa-input qa-select" aria-label="Select product"></select>
+        <input id="qaProductInput" type="text" class="qa-input" autocomplete="off" placeholder="Or type custom product (ឈ្មោះទំនិញផ្សេង)..." />
 
         <div class="qa-section-label">2. Price (តម្លៃ)</div>
         <div class="qa-price-row">
@@ -254,8 +254,8 @@
   <!-- Toast notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="clientExport.js?v=9"></script>
-  <script src="app.js?v=9"></script>
+  <script src="clientExport.js?v=10"></script>
+  <script src="app.js?v=10"></script>
 </body>
 
 </html>
