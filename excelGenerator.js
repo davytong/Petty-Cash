@@ -71,6 +71,7 @@ function populateMonthWorksheet(worksheet, monthData, options = {}) {
     fitToWidth: 1,
     fitToHeight: 0,
     horizontalCentered: true,
+    printTitlesRow: '1:2', // Repeat title & headers on every printed page
     margins: {
       left: 0.55,
       right: 0.55,
@@ -80,6 +81,7 @@ function populateMonthWorksheet(worksheet, monthData, options = {}) {
       footer: 0.25
     }
   };
+  worksheet.views = [{ state: 'frozen', ySplit: 2, showGridLines: true }];
 
   // Column widths matching the screenshot proportions
   worksheet.columns = [
@@ -137,7 +139,7 @@ function populateMonthWorksheet(worksheet, monthData, options = {}) {
       };
     }
     const bannerCell = bannerRow.getCell(1);
-    bannerCell.font = { name: 'Khmer OS Siemreap', size: 11, bold: true, color: { argb: 'FFFF0000' } };
+    bannerCell.font = { name: 'Khmer OS Siemreap', size: 11, bold: false, color: { argb: 'FFFF0000' } };
     bannerCell.alignment = { horizontal: 'center', vertical: 'middle' };
     applyRowBorder(bannerRow, 4);
 

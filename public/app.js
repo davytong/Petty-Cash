@@ -73,13 +73,30 @@ function formatUsd(val) {
 }
 
 let toastTimeout = null;
-function showToast(msg, type = 'info') {
-  toastEl.textContent = msg;
+function showToast(msg, type = 'info', undoAction = null) {
+  toastEl.innerHTML = '';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  toastEl.appendChild(span);
+
+  if (typeof undoAction === 'function') {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-undo-btn';
+    btn.textContent = 'Undo';
+    btn.addEventListener('click', () => {
+      clearTimeout(toastTimeout);
+      toastEl.classList.add('hidden');
+      undoAction();
+    });
+    toastEl.appendChild(btn);
+  }
+
   toastEl.className = `toast ${type === 'error' ? 'toast-error' : type === 'success' ? 'toast-success' : ''}`;
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
     toastEl.classList.add('hidden');
-  }, 3500);
+  }, undoAction ? 5500 : 3500);
 }
 
 function setSyncStatus(mode, text) {
@@ -115,7 +132,6 @@ const SEED_SUGGESTIONS = [
   'សម្ភារៈជាង',
   'ថ្លៃបាយ បុគ្គលិក (យប់)',
   'សម្ភារៈបោះពុម្ព',
-  'ស្រ្ពាយច្រេស',
   'ស្ព្រាយច្រេស',
   'សម្លៀងកាំបិត',
   'ប្រេងបូម',
@@ -197,7 +213,16 @@ window.addEventListener('scroll', (e) => {
 }, true);
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') hideSuggestDropdown();
+  if (e.key === 'Escape') {
+    hideSuggestDropdown();
+    if (typeof closeSettings === 'function') closeSettings();
+    if (typeof closePdfPreview === 'function') closePdfPreview();
+    if (typeof closeQuickAddSheet === 'function') closeQuickAddSheet();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    saveMonthNow().then(() => showToast('Saved!', 'success'));
+  }
 });
 
 function lsMonthKey(year, month) {
@@ -608,14 +633,61 @@ function renderAll(focusDayKey = null) {
       itemsCell.appendChild(row);
     });
 
-    // Quick Add Row (unless searching)
+    // Quick Add Row (desktop inline) + Mobile tap-to-add CTA
     if (!query) {
       itemsCell.appendChild(buildQuickAddRow(key));
+      const mobileAddBtn = document.createElement('button');
+      mobileAddBtn.type = 'button';
+      mobileAddBtn.className = 'mobile-day-add-btn';
+      mobileAddBtn.textContent = items.length > 0
+        ? `＋ Add another item (${key}-${mm})`
+        : `＋ Add item for ${key}-${mm}-${state.year}`;
+      mobileAddBtn.addEventListener('click', () => openQuickAddSheet(key));
+      itemsCell.appendChild(mobileAddBtn);
     }
 
     dayBlock.appendChild(dayCell);
     dayBlock.appendChild(itemsCell);
     daysContainer.appendChild(dayBlock);
+  }
+
+  if (daysContainer.children.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state-box';
+    empty.innerHTML = `<p>${
+      query
+        ? 'No items matched your search.'
+        : 'No expenses recorded for this month yet (មិនទាន់មានទិន្នន័យ).'
+    }</p>`;
+    const actionBtn = document.createElement('button');
+    actionBtn.type = 'button';
+    actionBtn.className = 'btn btn-primary';
+    if (query) {
+      actionBtn.textContent = 'Clear Search';
+      actionBtn.addEventListener('click', () => {
+        inputSearch.value = '';
+        state.searchQuery = '';
+        renderAll();
+      });
+    } else {
+      actionBtn.textContent = isMobileViewport() ? '＋ Add First Expense' : 'Show All Days';
+      actionBtn.addEventListener('click', () => {
+        state.filterMode = 'all';
+        btnFilterAll.classList.add('active');
+        btnFilterFilled.classList.remove('active');
+        if (mBtnFilter) mBtnFilter.classList.remove('m-bar-active');
+        if (mBtnFilterLabel) mBtnFilterLabel.textContent = 'Filled';
+        if (isMobileViewport()) {
+          state.selectedDay = String(new Date().getDate()).padStart(2, '0');
+          renderAll();
+          openQuickAddSheet(state.selectedDay);
+        } else {
+          renderAll();
+        }
+      });
+    }
+    empty.appendChild(actionBtn);
+    daysContainer.appendChild(empty);
   }
 
   renderJumpBar();
@@ -717,10 +789,18 @@ function buildItemRow(dayKey, item, itemNo) {
   delBtn.addEventListener('click', () => {
     const arr = state.days[dayKey] || [];
     const idx = arr.indexOf(item);
-    if (idx !== -1) arr.splice(idx, 1);
+    if (idx === -1) return;
+    const removed = { ...item };
+    arr.splice(idx, 1);
     if (arr.length === 0) delete state.days[dayKey];
     renderAll();
     scheduleSave();
+    showToast(`Deleted "${removed.product || 'item'}"`, 'info', () => {
+      if (!state.days[dayKey]) state.days[dayKey] = [];
+      state.days[dayKey].splice(Math.min(idx, state.days[dayKey].length), 0, removed);
+      renderAll();
+      scheduleSave();
+    });
   });
 
   row.append(noEl, prodInput, priceGroup, noteInput, delBtn);

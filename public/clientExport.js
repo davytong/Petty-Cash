@@ -62,6 +62,7 @@
       fitToWidth: 1,
       fitToHeight: 0,
       horizontalCentered: true,
+      printTitlesRow: '1:2',
       margins: {
         left: 0.55,
         right: 0.55,
@@ -71,6 +72,7 @@
         footer: 0.25
       }
     };
+    worksheet.views = [{ state: 'frozen', ySplit: 2, showGridLines: true }];
 
     worksheet.columns = [
       { key: 'no', width: 6 },
