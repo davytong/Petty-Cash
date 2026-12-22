@@ -831,7 +831,11 @@ btnDownloadPdfFile.addEventListener('click', async () => {
     btnDownloadPdfFile.textContent = 'Saving...';
     showToast('Generating PDF file...', 'info');
     try {
-      await window.ClientExport.downloadPdfClient(pdfPreviewFrame, filename);
+      await window.ClientExport.downloadPdfClient(
+        { year: state.year, month: state.month, exchangeRate: state.exchangeRate, days: state.days },
+        { includeEmptyDays: state.settings.includeEmptyDays },
+        filename
+      );
       showToast(`Saved ${filename}`, 'success');
     } catch (err) {
       showToast(err.message, 'error');

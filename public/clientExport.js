@@ -250,7 +250,7 @@
     return `<span class="cur-sym">$</span><span class="cur-val">${f}</span>`;
   }
 
-  function buildReportHtmlClient(monthData, options = {}) {
+  function buildReportInnerHtml(monthData, options = {}) {
     const { year, month, exchangeRate = 4000, days = {} } = monthData;
     const includeEmptyDays = Boolean(options.includeEmptyDays);
     const khmerMonth = KHMER_MONTHS[month - 1];
@@ -295,68 +295,86 @@
       </tr>`;
     }
 
-    return `<!DOCTYPE html>
-<html lang="km">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Petty_Cash_${year}-${String(month).padStart(2, '0')}</title>
-<link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&display=swap" rel="stylesheet" />
-<style>
-  @page { size: A4 portrait; margin: 15mm 14mm; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 18px 16px;
-    font-family: 'Khmer OS Siemreap', 'Siemreap', Arial, sans-serif;
-    color: #000;
-    background: #fff;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
-  @media print {
-    body { padding: 0; }
-  }
-  .doc-title {
-    font-family: 'Khmer OS Muol Light', 'Moul', sans-serif;
-    font-size: 15pt;
-    font-weight: 400;
-    text-align: center;
-    margin: 0 0 10px 0;
-    line-height: 1.6;
-  }
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.5pt; }
-  th, td { border: 1px solid #000; padding: 5px 7px; vertical-align: middle; line-height: 1.5; word-wrap: break-word; }
-  .header-row th {
-    font-family: 'Khmer OS Muol Light', 'Moul', sans-serif;
-    font-size: 10pt;
-    font-weight: 400;
-    text-align: center;
-    padding: 6px 5px;
-  }
-  .col-no { text-align: center; }
-  .col-prod { text-align: left; }
-  .col-price { font-family: Arial, sans-serif; }
-  .col-note { text-align: left; }
-  .cur-sym { float: left; }
-  .cur-val { float: right; }
-  .date-banner td { background: #FCE4D6; color: #FF0000; text-align: center; }
-  .subtotal-row td { background: #CBEBF9; font-weight: 700; }
-  .sub-label { text-align: center; }
-  .sub-val, .grand-val { color: #FF0000; }
-  .grand-row td { font-weight: 700; font-size: 11pt; padding: 7px 7px; }
-  .sig-block {
-    margin-top: 14px;
-    width: 52%;
-    margin-left: auto;
-    text-align: center;
-    font-size: 10.5pt;
-    line-height: 1.9;
-    page-break-inside: avoid;
-  }
-</style>
-</head>
-<body>
+    return `
+<div class="pdf-report-root">
+  <style>
+    .pdf-report-root {
+      font-family: 'Khmer OS Siemreap', 'Siemreap', Arial, sans-serif;
+      color: #000000;
+      background: #ffffff;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .pdf-report-root * { box-sizing: border-box; }
+    .pdf-report-root .doc-title {
+      font-family: 'Khmer OS Muol Light', 'Moul', sans-serif;
+      font-size: 16pt;
+      font-weight: 400;
+      text-align: center;
+      margin: 0 0 12px 0;
+      padding: 4px 0;
+      line-height: 1.65;
+      color: #000000;
+    }
+    .pdf-report-root table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 10.5pt;
+    }
+    .pdf-report-root th,
+    .pdf-report-root td {
+      border: 1px solid #000000;
+      padding: 5px 8px;
+      vertical-align: middle;
+      line-height: 1.55;
+      word-wrap: break-word;
+    }
+    .pdf-report-root .header-row th {
+      font-family: 'Khmer OS Muol Light', 'Moul', sans-serif;
+      font-size: 10pt;
+      font-weight: 400;
+      text-align: center;
+      padding: 7px 6px;
+      background: #ffffff;
+      color: #000000;
+    }
+    .pdf-report-root .col-no { text-align: center; }
+    .pdf-report-root .col-prod { text-align: left; }
+    .pdf-report-root .col-price { font-family: Arial, sans-serif; }
+    .pdf-report-root .col-note { text-align: left; }
+    .pdf-report-root .cur-sym { float: left; }
+    .pdf-report-root .cur-val { float: right; }
+    .pdf-report-root .date-banner td {
+      background: #FCE4D6;
+      color: #FF0000;
+      text-align: center;
+      padding: 5px 8px;
+    }
+    .pdf-report-root .subtotal-row td {
+      background: #CBEBF9;
+      font-weight: 700;
+    }
+    .pdf-report-root .sub-label { text-align: center; color: #000000; }
+    .pdf-report-root .sub-val,
+    .pdf-report-root .grand-val { color: #FF0000; }
+    .pdf-report-root .grand-row td {
+      background: #ffffff;
+      font-weight: 700;
+      font-size: 11pt;
+      padding: 7px 8px;
+    }
+    .pdf-report-root .sig-block {
+      margin-top: 16px;
+      width: 52%;
+      margin-left: auto;
+      text-align: center;
+      font-size: 10.5pt;
+      line-height: 1.9;
+      page-break-inside: avoid;
+      color: #000000;
+    }
+  </style>
   <div class="doc-title">បញ្ជី រាយឈ្មោះទំនិញ និងសេវាកម្ម</div>
   <table>
     <colgroup>
@@ -381,25 +399,54 @@
     <div>ភ្នំពេញថ្ងៃទី............ខែ................ឆ្នាំ ${khmerYear}</div>
     <div>ហត្ថលេខាអ្នកធ្វើតារាង</div>
   </div>
-</body>
+</div>`;
+  }
+
+  function buildReportHtmlClient(monthData, options = {}) {
+    const { year, month } = monthData;
+    return `<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Petty_Cash_${year}-${String(month).padStart(2, '0')}</title>
+<link href="https://fonts.googleapis.com/css2?family=Moul&family=Siemreap&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4 portrait; margin: 15mm 14mm; }
+  body {
+    margin: 0;
+    padding: 18px 16px;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  @media print { body { padding: 0; } }
+</style>
+</head>
+<body>${buildReportInnerHtml(monthData, options)}</body>
 </html>`;
   }
 
-  async function downloadPdfClient(iframeEl, filename) {
+  async function downloadPdfClient(monthData, options = {}, filename = 'Petty_Cash.pdf') {
     if (typeof global.html2pdf === 'undefined') {
       throw new Error('PDF library is still loading. Please try again in a second.');
     }
-    const doc = iframeEl && iframeEl.contentDocument;
-    if (!doc || !doc.body) {
-      throw new Error('Preview is not ready yet.');
-    }
-    if (doc.fonts && doc.fonts.ready) {
-      await doc.fonts.ready;
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
     }
 
-    // Temporarily remove extra preview padding so PDF margins are exact
-    const prevPadding = doc.body.style.padding;
-    doc.body.style.padding = '0';
+    // Render inside a clean A4-proportioned container in the main document so ALL styles & fonts apply
+    const host = document.createElement('div');
+    host.style.position = 'fixed';
+    host.style.left = '-10000px';
+    host.style.top = '0';
+    host.style.width = '700px';
+    host.style.background = '#ffffff';
+    host.style.zIndex = '-1';
+    host.innerHTML = buildReportInnerHtml(monthData, options);
+    document.body.appendChild(host);
+
+    const target = host.querySelector('.pdf-report-root');
 
     try {
       const opt = {
@@ -410,14 +457,14 @@
           scale: 2,
           useCORS: true,
           backgroundColor: '#ffffff',
-          letterRendering: false
+          windowWidth: 700
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
         pagebreak: { mode: ['css', 'legacy'] }
       };
-      await global.html2pdf().set(opt).from(doc.body).save();
+      await global.html2pdf().set(opt).from(target).save();
     } finally {
-      doc.body.style.padding = prevPadding;
+      host.remove();
     }
   }
 
