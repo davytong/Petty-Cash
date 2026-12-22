@@ -49,7 +49,7 @@
       <div class="action-buttons">
         <button id="btnSyncNow" class="btn btn-primary">Sync .xlsx</button>
         <button id="btnDownload" class="btn btn-secondary">↓ .xlsx</button>
-        <button id="btnDownloadPdf" class="btn btn-secondary">↓ PDF</button>
+        <button id="btnDownloadPdf" class="btn btn-secondary">PDF Preview</button>
         <button id="btnOpenFolder" class="btn btn-secondary hide-mobile">Open Folder</button>
         <button id="btnSettings" class="btn btn-ghost">⚙ Settings</button>
       </div>
@@ -143,6 +143,24 @@
       <div class="modal-footer">
         <button id="btnCancelSettings" class="btn btn-ghost">Cancel</button>
         <button id="btnSaveSettings" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Preview Modal -->
+  <div id="pdfPreviewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pdfPreviewTitle">
+    <div class="modal-backdrop"></div>
+    <div class="modal-card modal-preview-card">
+      <div class="modal-header">
+        <h2 id="pdfPreviewTitle">PDF Preview</h2>
+        <div class="preview-actions">
+          <button id="btnPrintPreview" class="btn btn-secondary">🖨 Print / Save PDF</button>
+          <button id="btnDownloadPdfFile" class="btn btn-primary">↓ Download .pdf</button>
+          <button id="btnClosePdfPreview" class="icon-btn">✕</button>
+        </div>
+      </div>
+      <div class="preview-body">
+        <iframe id="pdfPreviewFrame" class="preview-frame" title="PDF Report Preview"></iframe>
       </div>
     </div>
   </div>

@@ -776,16 +776,57 @@ document.getElementById('btnDownload').addEventListener('click', async () => {
   window.location.href = `/api/month/${state.year}/${state.month}/download`;
 });
 
-document.getElementById('btnDownloadPdf').addEventListener('click', async () => {
+// PDF Preview Modal
+const pdfPreviewModal = document.getElementById('pdfPreviewModal');
+const pdfPreviewFrame = document.getElementById('pdfPreviewFrame');
+const pdfPreviewTitle = document.getElementById('pdfPreviewTitle');
+const btnDownloadPdfFile = document.getElementById('btnDownloadPdfFile');
+const btnPrintPreview = document.getElementById('btnPrintPreview');
+
+async function openPdfPreview() {
   await saveMonthNow();
+  const mm = String(state.month).padStart(2, '0');
+  pdfPreviewTitle.textContent = `Preview — ${EN_MONTHS[state.month - 1]} ${state.year}`;
+
   if (state.isStaticMode) {
-    window.ClientExport.openPrintPdfClient(
+    // In GitHub Pages / mobile mode, Print/Save PDF is the primary action
+    btnDownloadPdfFile.style.display = 'none';
+    btnPrintPreview.className = 'btn btn-primary';
+    const html = window.ClientExport.buildReportHtmlClient(
       { year: state.year, month: state.month, exchangeRate: state.exchangeRate, days: state.days },
       { includeEmptyDays: state.settings.includeEmptyDays }
     );
-    return;
+    pdfPreviewFrame.srcdoc = html;
+  } else {
+    // In Local PC mode, show both server-side Download .pdf and Print
+    btnDownloadPdfFile.style.display = '';
+    btnPrintPreview.className = 'btn btn-secondary';
+    pdfPreviewFrame.removeAttribute('srcdoc');
+    pdfPreviewFrame.src = `/report/${state.year}/${state.month}?t=${Date.now()}`;
   }
-  showToast('Generating PDF...', 'info');
+
+  pdfPreviewModal.classList.remove('hidden');
+}
+
+function closePdfPreview() {
+  pdfPreviewModal.classList.add('hidden');
+}
+
+document.getElementById('btnDownloadPdf').addEventListener('click', openPdfPreview);
+document.getElementById('btnClosePdfPreview').addEventListener('click', closePdfPreview);
+pdfPreviewModal.querySelector('.modal-backdrop').addEventListener('click', closePdfPreview);
+
+btnPrintPreview.addEventListener('click', () => {
+  try {
+    pdfPreviewFrame.contentWindow.focus();
+    pdfPreviewFrame.contentWindow.print();
+  } catch (err) {
+    showToast('Unable to open print dialog: ' + err.message, 'error');
+  }
+});
+
+btnDownloadPdfFile.addEventListener('click', () => {
+  showToast('Downloading PDF...', 'info');
   window.location.href = `/api/month/${state.year}/${state.month}/pdf`;
 });
 

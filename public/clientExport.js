@@ -250,7 +250,7 @@
     return `<span class="cur-sym">$</span><span class="cur-val">${f}</span>`;
   }
 
-  function openPrintPdfClient(monthData, options = {}) {
+  function buildReportHtmlClient(monthData, options = {}) {
     const { year, month, exchangeRate = 4000, days = {} } = monthData;
     const includeEmptyDays = Boolean(options.includeEmptyDays);
     const khmerMonth = KHMER_MONTHS[month - 1];
@@ -295,7 +295,7 @@
       </tr>`;
     }
 
-    const html = `<!DOCTYPE html>
+    return `<!DOCTYPE html>
 <html lang="km">
 <head>
 <meta charset="UTF-8" />
@@ -306,32 +306,33 @@
   @page { size: A4 portrait; margin: 15mm 14mm; }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 12px;
+    margin: 0;
+    padding: 18px 16px;
     font-family: 'Khmer OS Siemreap', 'Siemreap', Arial, sans-serif;
-    color: #000; background: #fff;
-    -webkit-print-color-adjust: exact; print-color-adjust: exact;
-  }
-  .print-bar {
-    display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px;
-  }
-  .print-bar button {
-    padding: 8px 16px; border-radius: 8px; border: none;
-    background: #1d4ed8; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer;
+    color: #000;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   @media print {
     body { padding: 0; }
-    .print-bar { display: none; }
   }
   .doc-title {
     font-family: 'Khmer OS Muol Light', 'Moul', sans-serif;
-    font-size: 16pt; font-weight: 400; text-align: center;
-    margin: 0 0 10px 0; line-height: 1.6;
+    font-size: 15pt;
+    font-weight: 400;
+    text-align: center;
+    margin: 0 0 10px 0;
+    line-height: 1.6;
   }
-  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11pt; }
-  th, td { border: 1px solid #000; padding: 5px 8px; vertical-align: middle; line-height: 1.5; word-wrap: break-word; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.5pt; }
+  th, td { border: 1px solid #000; padding: 5px 7px; vertical-align: middle; line-height: 1.5; word-wrap: break-word; }
   .header-row th {
     font-family: 'Khmer OS Muol Light', 'Moul', sans-serif;
-    font-size: 10.5pt; font-weight: 400; text-align: center; padding: 7px 6px;
+    font-size: 10pt;
+    font-weight: 400;
+    text-align: center;
+    padding: 6px 5px;
   }
   .col-no { text-align: center; }
   .col-prod { text-align: left; }
@@ -343,22 +344,24 @@
   .subtotal-row td { background: #CBEBF9; font-weight: 700; }
   .sub-label { text-align: center; }
   .sub-val, .grand-val { color: #FF0000; }
-  .grand-row td { font-weight: 700; font-size: 11.5pt; padding: 7px 8px; }
+  .grand-row td { font-weight: 700; font-size: 11pt; padding: 7px 7px; }
   .sig-block {
-    margin-top: 14px; width: 50%; margin-left: auto;
-    text-align: center; font-size: 11pt; line-height: 1.9; page-break-inside: avoid;
+    margin-top: 14px;
+    width: 52%;
+    margin-left: auto;
+    text-align: center;
+    font-size: 10.5pt;
+    line-height: 1.9;
+    page-break-inside: avoid;
   }
 </style>
 </head>
 <body>
-  <div class="print-bar">
-    <button onclick="window.print()">Print / Save as PDF</button>
-  </div>
   <div class="doc-title">បញ្ជី រាយឈ្មោះទំនិញ និងសេវាកម្ម</div>
   <table>
     <colgroup>
-      <col style="width: 6%;" /><col style="width: 44%;" />
-      <col style="width: 22%;" /><col style="width: 28%;" />
+      <col style="width: 7%;" /><col style="width: 44%;" />
+      <col style="width: 23%;" /><col style="width: 26%;" />
     </colgroup>
     <thead>
       <tr class="header-row">
@@ -378,29 +381,12 @@
     <div>ភ្នំពេញថ្ងៃទី............ខែ................ឆ្នាំ ${khmerYear}</div>
     <div>ហត្ថលេខាអ្នកធ្វើតារាង</div>
   </div>
-  <script>
-    window.addEventListener('load', () => {
-      setTimeout(() => window.print(), 450);
-    });
-  </script>
 </body>
 </html>`;
-
-    const win = window.open('', '_blank');
-    if (win) {
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
-    } else {
-      // Fallback if popup blocked on mobile
-      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      window.location.href = url;
-    }
   }
 
   global.ClientExport = {
     downloadExcelClient,
-    openPrintPdfClient
+    buildReportHtmlClient
   };
 })(window);
